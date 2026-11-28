@@ -54,6 +54,10 @@ def hms_load_graphs():
     g.udp_graph_filename = hms_graph.plot_udp_graph()
     g.os_graph_filename = hms_graph.plot_os_graph()
     g.arp_graph_filename = hms_graph.plot_arp_graph()
+    g.jetson_orin_nano_super_graph_filename = None
+
+    if hms.utils.is_jetson_orin_nano_super():
+        g.jetson_orin_nano_super_graph_filename = (hms_graph.plot_jetson_orin_nano_super_graph())
 
     # render HMS web page
 
@@ -86,6 +90,7 @@ def hms_load_graphs():
         os_fd=g.os_graph_filename["fd"],
         os_procs=g.os_graph_filename["procs"],
         os_context_switch=g.os_graph_filename["context_switch"],
+        jetson_orin_nano_super=g.jetson_orin_nano_super_graph_filename,
     )
 
 

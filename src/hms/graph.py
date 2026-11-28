@@ -1020,3 +1020,186 @@ class Graph:
         arp_graph_filename_dict["arp"] = os.path.basename(arp_graph_filename)
 
         return arp_graph_filename_dict
+
+    def plot_jetson_orin_nano_super_graph(self):
+        """
+        plot Jetson Orin Nano Super RRD graphs
+        """
+        # set up RRD DB filename
+        rrd_filename = self.rrd_db_dir + "/jetson_orin_nano_super.rrd"
+
+        # Jetson Orin Nano Super graph filename mappings
+        jetson_orin_nano_super_graph_filename = {}
+
+        # plot thermal graph
+        thermal = collections.OrderedDict()
+        thermal = {
+            "cpu": {
+                "color": "#FF0000",
+                "legend": "CPU",
+                "style": "LINE1",
+            },
+            "gpu": {
+                "color": "#00FF00",
+                "legend": "GPU",
+                "style": "LINE1",
+            },
+            "soc0": {
+                "color": "#0000FF",
+                "legend": "Soc0",
+                "style": "LINE1",
+            },
+            "soc1": {
+                "color": "#FF00FF",
+                "legend": "SoC1",
+                "style": "LINE1",
+            },
+            "soc2": {
+                "color": "#A0522D",
+                "legend": "SoC2",
+                "style": "LINE1",
+            },
+            "tj": {
+                "color": "#000000",
+                "legend": "Junction",
+                "style": "LINE1",
+            },
+        }
+
+        # set up graph attributes
+        thermal_graph_title = "Thermal Readings"
+        thermal_graph_filename = self.rrd_graph_dir + f"/jetson_orin_nano_super-thermal.{self.uuid}.png"
+        thermal_graph_vertical_label = "C"
+        thermal_graph_commands = []
+        for metric, meta in thermal.items():
+            color = meta["color"]
+            legend = meta["legend"]
+            style = meta["style"]
+            thermal_graph_commands.append(f"DEF:{metric}={rrd_filename}:{metric}:LAST")
+            thermal_graph_commands.append(f"{style}:{metric}{color}:{legend}")
+            thermal_graph_commands.append(f"GPRINT:{metric}:MAX:max\: %6.2lf")
+            thermal_graph_commands.append(f"GPRINT:{metric}:MIN:min\: %6.2lf")
+            thermal_graph_commands.append(f"GPRINT:{metric}:LAST:last\: %6.2lf \j")
+
+        # generate graph
+        rrdtool.graph(
+            thermal_graph_filename,
+            "-a",
+            self.rrd_graph_format,
+            "-X",
+            str(0),
+            "--width",
+            str(self.size[0]),
+            "--height",
+            str(self.size[1]),
+            "--end",
+            str(self.end),
+            "--start",
+            str(self.start),
+            "--title",
+            thermal_graph_title,
+            "--vertical-label",
+            thermal_graph_vertical_label,
+            thermal_graph_commands,
+        )
+
+        # plot clock speed graph
+        clock_speed = collections.OrderedDict()
+        clock_speed = {
+            "gpu_clock_speed": {
+                "color": "#FF0000",
+                "legend": "gpu",
+                "style": "LINE1",
+            },
+        }
+
+        # set up graph attributes
+        clock_speed_graph_title = "GPU Clock Speed"
+        clock_speed_graph_vertical_label = "MHz"
+        clock_speed_graph_filename = self.rrd_graph_dir + f"/jetson_orin_nano_super-clock_speed.{self.uuid}.png"
+        clock_speed_graph_commands = []
+        for metric, meta in clock_speed.items():
+            color = meta["color"]
+            legend = meta["legend"]
+            style = meta["style"]
+            clock_speed_graph_commands.append(f"DEF:{metric}={rrd_filename}:{metric}:LAST")
+            clock_speed_graph_commands.append(f"{style}:{metric}{color}:{legend}")
+            clock_speed_graph_commands.append(f"GPRINT:{metric}:MAX:max\: %20.1lf")
+            clock_speed_graph_commands.append(f"GPRINT:{metric}:MIN:min\: %20.1lf")
+            clock_speed_graph_commands.append(f"GPRINT:{metric}:LAST:last\: %20.1lf \j")
+
+        # generate graph
+        rrdtool.graph(
+            clock_speed_graph_filename,
+            "-a",
+            self.rrd_graph_format,
+            "-X",
+            str(0),
+            "--width",
+            str(self.size[0]),
+            "--height",
+            str(self.size[1]),
+            "--end",
+            str(self.end),
+            "--start",
+            str(self.start),
+            "--title",
+            clock_speed_graph_title,
+            "--vertical-label",
+            clock_speed_graph_vertical_label,
+            clock_speed_graph_commands,
+        )
+
+        # plot gpu usage graph
+        usage = collections.OrderedDict()
+        usage = {
+            "gpu_usage": {
+                "color": "#FF0000",
+                "legend": "gpu",
+                "style": "LINE1",
+            },
+        }
+
+        # set up graph attributes
+        usage_graph_title = "GPU Usage Utilization"
+        usage_graph_vertical_label = "%"
+        usage_graph_filename = self.rrd_graph_dir + f"/jetson_orin_nano_super-usage.{self.uuid}.png"
+        usage_graph_commands = []
+        for metric, meta in usage.items():
+            color = meta["color"]
+            legend = meta["legend"]
+            style = meta["style"]
+            usage_graph_commands.append(f"DEF:{metric}={rrd_filename}:{metric}:LAST")
+            usage_graph_commands.append(f"{style}:{metric}{color}:{legend}")
+            usage_graph_commands.append(f"GPRINT:{metric}:MAX:max\: %20.1lf")
+            usage_graph_commands.append(f"GPRINT:{metric}:MIN:min\: %20.1lf")
+            usage_graph_commands.append(f"GPRINT:{metric}:LAST:last\: %20.1lf \j")
+
+        # generate graph
+        rrdtool.graph(
+            usage_graph_filename,
+            "-a",
+            self.rrd_graph_format,
+            "-X",
+            str(0),
+            "--width",
+            str(self.size[0]),
+            "--height",
+            str(self.size[1]),
+            "--end",
+            str(self.end),
+            "--start",
+            str(self.start),
+            "--title",
+            usage_graph_title,
+            "--vertical-label",
+            usage_graph_vertical_label,
+            usage_graph_commands,
+        )
+
+        # populate graph filenames
+        jetson_orin_nano_super_graph_filename["thermal"] = os.path.basename(thermal_graph_filename)
+        jetson_orin_nano_super_graph_filename["gpu_clock_speed"] = os.path.basename(clock_speed_graph_filename)
+        jetson_orin_nano_super_graph_filename["gpu_usage"] = os.path.basename(usage_graph_filename)
+
+        return jetson_orin_nano_super_graph_filename
