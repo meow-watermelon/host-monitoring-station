@@ -94,5 +94,16 @@
         <img src="{{url_for('static', filename='rrd_graph/' + arp_arp)}}" alt="arp_arp">
     </div>
     <hr>
+    {% if jetson_orin_nano_super %}
+    <h2 style="text-align:center">Jetson Orin Nano Super Metrics</h2>
+    <div>
+        <img src="{{url_for('static', filename='rrd_graph/' + jetson_orin_nano_super['thermal'])}}" alt="thermal">
+    </div>
+    <div>
+        <img src="{{url_for('static', filename='rrd_graph/' + jetson_orin_nano_super['gpu_clock_speed'])}}" alt="gpu_clock_speed">
+        <img src="{{url_for('static', filename='rrd_graph/' + jetson_orin_nano_super['gpu_usage'])}}" alt="gpu_usage">
+    </div>
+    <hr>
+    {% endif %}
 </body>
 </html>

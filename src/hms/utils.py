@@ -45,6 +45,19 @@ def get_disk_devices():
     ]
 
 
+def is_jetson_orin_nano_super():
+    """
+    detect if running device is NVIDIA Jetson Orin Nano Super
+    """
+    try:
+        with open("/sys/firmware/devicetree/base/model", "rt") as f:
+            lines = f.readlines()
+    except:
+        return False
+
+    return lines[0].strip().startswith("NVIDIA Jetson Orin Nano")
+
+
 def get_rrd_ds(rrd_filename):
     """
     get data source list from RRD database. used for populating dynamic generating data sources

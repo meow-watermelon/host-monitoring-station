@@ -33,6 +33,7 @@ All source codes are located under the `src` directory. Please **DO NOT** change
 │   ├── disk.py
 │   ├── graph.py
 │   ├── __init__.py
+│   ├── jetson_orin_nano_super.py
 │   ├── memory.py
 │   ├── network.py
 │   ├── os.py
@@ -104,7 +105,8 @@ options:
   --dir DIR             RRD database directory
   --step STEP           RRD database step (default: 1m)
   --component COMPONENT
-                        Components to be bootstrapped (default: os,cpu,memory,disk,network,tcp,udp,arp)
+                        Components to be bootstrapped (default: os,cpu,memory,disk,network,tcp,udp,arp,jetson-orin-nano-
+                        super)
 ```
 The default RRD database step is 1 minute. It s a recommended value in HMS. Please do not change this unless you know what you are doing. Collecting and writing metrics every minute is reasonable for a local monitoring system.
 
@@ -202,18 +204,18 @@ If start and / or end time span range from user input are not valid, HMS will us
 | UDP | InErrors | datagram/second | number of received UDP datagrams that could not be delivered per second |
 | UDP | NoPorts | datagram/second | number of received UDP datagrams for which there was no application at the destination port per second |
 | ARP | arp_cache_entries | count | number of ARP cache entries |
+| Jetson Orin Nano Super | cpu_thermal | C | CPU thermal reading |
+| Jetson Orin Nano Super | gpu_thermal | C | GPU thermal reading |
+| Jetson Orin Nano Super | soc0_thermal | C | SoC0 thermal reading |
+| Jetson Orin Nano Super | soc1_thermal | C | SoC1 thermal reading |
+| Jetson Orin Nano Super | soc2_thermal | C | SoC2 thermal reading |
+| Jetson Orin Nano Super | jt_thermal | C | Junction Temperature thermal reading |
+| Jetson Orin Nano Super | gpu_clock_speed | MHz | GPU clock speed |
+| Jetson Orin Nano Super | gpu_usage | % | GPU usage utilization percentage |
 
 ## Screenshots
 
 I saved some example screenshots in the `screenshots` directory for reference.
-
-## Known Issues and Thoughts
-
-* UI is ugly! I know that and I'm really not a UI/UX expert.
-* No logs so far for all applications. I will add a logging facility in the next version.
-* I would add more metrics in the future version but the current metrics are pretty sufficient for my own use. If you have any suggestions on metrics please open a bug to me.
-* Better exception handling. The current version swallowed some exceptions to make the application run smoothly. I may write some customized exception classes in the future version for better debugging purposes.
-* If a new disk device or network interface is added into the host the graph won't display metrics of the newly added devices. Because the current version does not support dynamic data sources adjustment. This feature will be added soon.
 
 ## Change Log
 
@@ -259,4 +261,7 @@ I saved some example screenshots in the `screenshots` directory for reference.
 
 0.0.14 - 07/25/2026
 * add systemd service daemons - AI generated
+
+0.0.15 - 11/27/2026
+* add NVIDIA Jetson Orin Nano Super device metrics
 ```

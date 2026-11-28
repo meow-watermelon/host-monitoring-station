@@ -285,6 +285,35 @@ class Metrics:
         # update RRD database
         self._rrd_update(metrics, metric_values, rrd_filename)
 
+    def poll_jetson_orin_nano_super_metrics(self):
+        """
+        populate Jetson Orin Nano Super information and write to Jetson Orin Nano Super RRD database
+        """
+        # initialize environment variables
+        thermal_metrics = ["cpu", "gpu", "soc0", "soc1", "soc2", "tj"]
+        gpu_clock_speed_metrics = ["gpu_clock_speed"]
+        gpu_usage_metrics = ["gpu_usage"]
+        metrics = thermal_metrics + gpu_clock_speed_metrics + gpu_usage_metrics
+        rrd_filename = self.config["RRD_DB_PATH"] + "/jetson_orin_nano_super.rrd"
+
+        # populate metrics
+        thermal = hms.jetson_orin_nano_super.JetsonOrinNanoSuper().thermal
+        gpu_clock_speed = (
+            hms.jetson_orin_nano_super.JetsonOrinNanoSuper().gpu_clock_speed
+        )
+        gpu_usage = hms.jetson_orin_nano_super.JetsonOrinNanoSuper().gpu_usage
+        metric_values = []
+
+        for metric in thermal_metrics:
+            metric_values.append(thermal[metric])
+        for metric in gpu_clock_speed_metrics:
+            metric_values.append(gpu_clock_speed[metric])
+        for metric in gpu_usage_metrics:
+            metric_values.append(gpu_usage[metric])
+
+        # update RRD database
+        self._rrd_update(metrics, metric_values, rrd_filename)
+
 
 if __name__ == "__main__":
     # set up args
@@ -292,14 +321,18 @@ if __name__ == "__main__":
         description="Host Monitoring Station Metrics Poller"
     )
     parser.add_argument(
-        "--config", type=str, required=False, default="static/config/hms.yaml", help="Host Monitoring Station config file (default: static/config/hms.yaml)"
+        "--config",
+        type=str,
+        required=False,
+        default="static/config/hms.yaml",
+        help="Host Monitoring Station config file (default: static/config/hms.yaml)",
     )
     args = parser.parse_args()
 
     # create metrics object
     metrics = Metrics(args.config)
 
-    # populate memory metrics
+    # populate metrics
     metrics.poll_cpu_metrics()
     metrics.poll_disk_metrics()
     metrics.poll_memory_metrics()
@@ -308,3 +341,6 @@ if __name__ == "__main__":
     metrics.poll_tcp_metrics()
     metrics.poll_udp_metrics()
     metrics.poll_arp_metrics()
+
+    if hms.utils.is_jetson_orin_nano_super():
+        metrics.poll_jetson_orin_nano_super_metrics()

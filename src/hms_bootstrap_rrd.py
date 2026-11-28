@@ -210,10 +210,32 @@ class Bootstrap:
 
         print(f"RRD {rrd_filename} created.")
 
+    def bootstrap_jetson_orin_nano_super(self):
+        """
+        bootstrap Jetson Orin Nano Super information RRD database
+        """
+        rrd_filename = self.rrd_dir + "/jetson_orin_nano_super.rrd"
+        rrdtool.create(
+            rrd_filename,
+            "--step",
+            self.rrd_step,
+            "DS:cpu:GAUGE:300:0:U",
+            "DS:gpu:GAUGE:300:0:U",
+            "DS:soc0:GAUGE:300:0:U",
+            "DS:soc1:GAUGE:300:0:U",
+            "DS:soc2:GAUGE:300:0:U",
+            "DS:tj:GAUGE:300:0:U",
+            "DS:gpu_clock_speed:GAUGE:300:0:U",
+            "DS:gpu_usage:GAUGE:300:0:U",
+            f"RRA:AVERAGE:0.5:{self.rrd_step}:1y",
+        )
+
+        print(f"RRD {rrd_filename} created.")
+
 
 if __name__ == "__main__":
     # set up args
-    components = "os,cpu,memory,disk,network,tcp,udp,arp"
+    components = "os,cpu,memory,disk,network,tcp,udp,arp,jetson-orin-nano-super"
 
     parser = argparse.ArgumentParser(
         description="Host Monitoring Station RRD Database Bootstrap Tool"
@@ -255,3 +277,6 @@ if __name__ == "__main__":
             bootstrap.bootstrap_udp()
         if component in "arp":
             bootstrap.bootstrap_arp()
+        if component == "jetson-orin-nano-super":
+            if hms.utils.is_jetson_orin_nano_super():
+                bootstrap.bootstrap_jetson_orin_nano_super()
